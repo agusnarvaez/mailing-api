@@ -1,0 +1,16 @@
+name: deploy-testing
+on:
+  push: { branches: [main] }
+permissions:
+  contents: read
+# Sin qa/security en GitHub (sin minutos pagos): los corre el pre-push local, como en canastita.
+jobs:
+  deploy:
+    uses: agusnarvaez/bapps-workflows/.github/workflows/deploy-vps.yml@v1
+    with:
+      app: mailing-api
+      env: testing
+      kind: script
+      remote-dir: /srv/apps/mailing-api-testing/src   # instalar_ci.sh lo copia a /opt/mailing-api-testing/app.new
+      health-url: https://mailing-api-testing.bapps.com.ar/health
+    secrets: inherit
