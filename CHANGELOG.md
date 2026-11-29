@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/agusnarvaez/mailing-api/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+
+### Features
+
+* errores 5xx a GlitchTip (Fase 7 de bapps-console) ([#14](https://github.com/agusnarvaez/mailing-api/issues/14)) ([90d6fff](https://github.com/agusnarvaez/mailing-api/commit/90d6fff8837fcce0da050c980e8283de0c219dce))
+
 ## [1.1.0](https://github.com/agusnarvaez/mailing-api/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 
