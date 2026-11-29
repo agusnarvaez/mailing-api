@@ -28,7 +28,20 @@ describe('Mailing API', () => {
     const response = await request(app).get('/health')
 
     expect(response.status).toBe(200)
-    expect(response.body).toEqual({ status: 'ok' })
+    expect(response.body).toEqual({ status: 'ok', commit: 'desconocido' })
+  })
+
+  it('GET /health devuelve el commit deployado (el deploy lo deja en GIT_SHA)', async () => {
+    const { readCommit } = await import('../src/config/commit.js')
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'sha-'))
+    writeFileSync(join(dir, 'GIT_SHA'), 'abc123\n')
+    expect(readCommit(dir)).toBe('abc123')
+    expect(readCommit(join(dir, 'no-existe'))).toBe('desconocido')
+    writeFileSync(join(dir, 'GIT_SHA'), '\n')
+    expect(readCommit(dir)).toBe('desconocido')
   })
 
   it('GET /ruta-inexistente devuelve 404', async () => {

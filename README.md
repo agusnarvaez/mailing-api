@@ -132,8 +132,11 @@ npm run test:ci
 
 ## Deployment
 
-- Production deployment target: Fly.io
-- CI workflow validates the test suite with coverage on pushes to `main`, `dev`, and pull requests
+- Desde la Fase 7 de bapps-console (2026-11-29) corre en el VPS: `https://mailing-api.bapps.com.ar` (prod) y
+  `https://mailing-api-testing.bapps.com.ar` (testing), con el estándar de APIs (`bapps.yml`, `deploy/instalar_ci.sh`).
+- Push a `main` → `deploy-testing`; prod solo desde el release PR de release-please (`deploy-prod` sobre el tag).
+- Los secretos viven en `/etc/bapps-apis/mailing-api-<env>.env` del VPS (root 600). Alta: `bapps-console/infra/vps/setup-api.sh`.
+- `mailing-api.fly.dev` sigue vivo hasta que todos los sitios llamen al VPS (doble endpoint); después se borra la app de Fly.
 
 ## Operational Notes
 

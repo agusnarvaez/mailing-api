@@ -1,0 +1,10 @@
+version: 1
+id: mailing-api
+kind: api
+stack: [node, express]
+environments:
+  testing: { url: https://mailing-api-testing.bapps.com.ar, host: vps, health: /health, workflow: deploy-testing.yml }
+  prod:    { url: https://mailing-api.bapps.com.ar, host: vps, health: /health, workflow: deploy-prod.yml }
+services: [ses]
+checks: { security: monthly }
+critical_flows: ["formulario de contacto de cada sitio → /mail/form → mail al cliente"]

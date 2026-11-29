@@ -12,6 +12,7 @@ import mailRoutes from './routes/mail.routes.js'
 import { env, normalizeRequestOrigin } from './config/env.js'
 import { SITES } from './config/sites.js'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js'
+import { readCommit } from './config/commit.js'
 
 // Inicializo la aplicación
 const app = express()
@@ -46,7 +47,7 @@ const corsOptions = {
 
 // Configuro el puerto
 app.set('port', env.port)
-// Fly agrega un proxy adelante: req.ip tiene que ser la IP del visitante para el rate limit
+// nginx (VPS) o Fly adelante: req.ip tiene que ser la IP del visitante para el rate limit
 app.set('trust proxy', 1)
 
 // Para que el servidor entienda cors
@@ -56,8 +57,9 @@ app.use(morgan('dev')) // Mensaje formateado como dev
 app.use(express.json({ limit: '100kb' })) // Para que el servidor entienda json
 
 // Rutas de la API
+const commit = readCommit()
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok' })
+  res.status(200).json({ status: 'ok', commit })
 })
 
 app.use('/mail', mailRoutes)
