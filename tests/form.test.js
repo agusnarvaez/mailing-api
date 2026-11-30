@@ -78,6 +78,21 @@ describe('POST /mail/form', () => {
     expect(sendEmailMock.mock.calls[0][0].to).toBe('agus.narvaez@outlook.com')
   })
 
+  it('oliveto: sale desde bapps.com.ar, le llega a Vicky y se responde al visitante', async () => {
+    const res = await post(
+      { site: 'oliveto', subject: 'Consulta desde oliveto.ar', name: 'Ana', email: 'ana@example.com', phone: '1155', message: 'Hola' },
+      { Origin: 'https://oliveto.ar' },
+    )
+
+    expect(res.status).toBe(201)
+    expect(sendEmailMock).toHaveBeenCalledTimes(1)
+    expect(sendEmailMock.mock.calls[0][0]).toMatchObject({
+      from: 'no_reply@bapps.com.ar',
+      to: 'victoria@oliveto.ar',
+      replyTo: 'ana@example.com',
+    })
+  })
+
   it('el asunto no lleva saltos de línea', async () => {
     await post({ ...contacto, name: 'Juan\r\nBcc: otro@example.com' })
 
