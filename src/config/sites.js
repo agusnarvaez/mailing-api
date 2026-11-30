@@ -70,4 +70,17 @@ export const SITES = {
     colors: { bg: '#FFFFFF', fg: '#333333' },
     logos: [],
   },
+  oliveto: {
+    // oliveto.ar no está verificado en SES: sale desde bapps.com.ar (verificado) y se responde por replyTo.
+    from: 'no_reply@bapps.com.ar',
+    to: 'victoria@oliveto.ar',
+    cc: CC_AGUS,
+    url: 'https://oliveto.ar',
+    testing: 'https://oliveto-testing.bapps.com.ar',
+    origins: ['https://oliveto.ar', 'https://www.oliveto.ar'],
+    greeting: 'Hola Vicky!',
+    confirm: false,
+    colors: { bg: '#FFFFFF', fg: '#2B3A5E' },
+    logos: [],
+  },
 }
