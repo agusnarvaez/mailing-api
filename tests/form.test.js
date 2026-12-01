@@ -122,14 +122,44 @@ describe('POST /mail/form', () => {
 
     expect((await post(base, { Origin: 'https://map-testing.bapps.com.ar' })).status).toBe(201)
     const desdeTesting = sendEmailMock.mock.calls[0][0]
-    expect(desdeTesting.image).toBe(Buffer.from('jpeg-falso').toString('base64'))
+    expect(desdeTesting.images).toEqual([{ cid: 'recorte', data: Buffer.from('jpeg-falso').toString('base64') }])
     expect(desdeTesting.html).toContain('cid:recorte')
     expect(desdeTesting.to).toBe('agus.narvaez@outlook.com')
 
     expect((await post(base, { Origin: 'https://map.com.ar' })).status).toBe(201)
     const desdeProd = sendEmailMock.mock.calls[1][0]
-    expect(desdeProd.image).toBeNull()
+    expect(desdeProd.images).toEqual([])
     expect(desdeProd.html).not.toContain('cid:recorte')
+  })
+
+  it('map: revisión agrupada, un bloque por comentario con su captura; desde prod se ignora', async () => {
+    const jpeg = Buffer.from('jpeg-falso').toString('base64')
+    const items = [
+      { label: '/productos/puertas', text: 'Falta puertas de ingreso', image: 'data:image/jpeg;base64,' + jpeg },
+      { label: '/proyectos', text: 'Cambiar foto <b>', image: '' },
+    ]
+    const base = { site: 'map', subject: 'Revisión del sitio (2 comentarios)', name: 'Lud', items }
+
+    expect((await post(base, { Origin: 'https://map-testing.bapps.com.ar' })).status).toBe(201)
+    const mail = sendEmailMock.mock.calls[0][0]
+    expect(mail.images).toEqual([{ cid: 'item-1', data: jpeg }])
+    expect(mail.html).toContain('1. /productos/puertas')
+    expect(mail.html).toContain('cid:item-1')
+    expect(mail.html).toContain('Cambiar foto &lt;b&gt;')
+    expect(mail.html).not.toContain('cid:item-2')
+    expect(mail.body).toContain('2. /proyectos')
+
+    expect((await post(base, { Origin: 'https://map.com.ar' })).status).toBe(201)
+    expect(sendEmailMock.mock.calls[1][0].images).toEqual([])
+    expect(sendEmailMock.mock.calls[1][0].html).not.toContain('/productos/puertas')
+  })
+
+  it('rechaza comentarios agrupados sin texto', async () => {
+    const res = await post(
+      { site: 'map', subject: 'x', items: [{ label: '/', text: '' }] },
+      { Origin: 'https://map-testing.bapps.com.ar' },
+    )
+    expect(res.status).toBe(400)
   })
 
   it('rechaza una imagen que no es JPEG en base64', async () => {

@@ -39,8 +39,24 @@ const filas = (datos) =>
     .join('\n')
 
 export const buildFormMails = (site, form) => {
-  const { name, email, phone, subject, message, fields = [], link, image } = form
-  const jpeg = image ? image.replace(/^data:image\/jpeg;base64,/, '') : null
+  const { name, email, phone, subject, message, fields = [], link, image, items = [] } = form
+  const sinPrefijo = (img) => img.replace(/^data:image\/jpeg;base64,/, '')
+  // Capturas de la herramienta de revisión: una suelta (image) o una por comentario (items[].image).
+  const images = [
+    ...(image ? [{ cid: 'recorte', data: sinPrefijo(image) }] : []),
+    ...items.flatMap((it, i) => (it.image ? [{ cid: `item-${i + 1}`, data: sinPrefijo(it.image) }] : [])),
+  ]
+  const imgTag = (cid) =>
+    `<img src="cid:${cid}" alt="Captura de la zona marcada" style="max-width: 100%; border: 1px solid #ccc;" />`
+  const bloques = items
+    .map(
+      (it, i) => `<div style="margin: 16px 0; padding-top: 12px; border-top: 1px solid #ccc;">
+      <p><strong>${i + 1}. ${escapeHtml(it.label)}</strong></p>
+      <p>${conSaltos(it.text)}</p>
+      ${it.image ? `<p>${imgTag(`item-${i + 1}`)}</p>` : ''}
+    </div>`,
+    )
+    .join('\n')
   const href = linkDelSitio(site, link)
   const datos = [['Email', email], ['Teléfono', phone], ...fields.map((f) => [f.label, f.value])]
 
@@ -51,7 +67,8 @@ export const buildFormMails = (site, form) => {
     ${message ? `<p>${conSaltos(message)}</p>` : ''}
     ${filas(datos)}
     ${href ? `<p><a href="${escapeHtml(href)}" style="color: ${site.colors.fg};">Ver publicación</a></p>` : ''}
-    ${jpeg ? '<p><strong>Captura de la zona:</strong><br><img src="cid:recorte" alt="Captura de la zona marcada" style="max-width: 100%; border: 1px solid #ccc;" /></p>' : ''}`,
+    ${image ? `<p><strong>Captura de la zona:</strong><br>${imgTag('recorte')}</p>` : ''}
+    ${bloques}`,
   )
 
   const texto = [
@@ -59,6 +76,7 @@ export const buildFormMails = (site, form) => {
     subject,
     message,
     ...datos.filter(([, v]) => v).map(([l, v]) => `${l}: ${v}`),
+    ...items.map((it, i) => `${i + 1}. ${it.label}\n${it.text}`),
     href,
   ]
     .filter(Boolean)
@@ -72,7 +90,7 @@ export const buildFormMails = (site, form) => {
     subject: enUnaLinea(name ? `Nuevo mensaje de ${name} - ${subject}` : subject),
     message: texto,
     html,
-    image: jpeg,
+    images,
   })
 
   if (!site.confirm || !email) return [notification]
