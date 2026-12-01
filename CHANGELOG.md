@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/agusnarvaez/mailing-api/compare/v1.2.0...v1.3.0) (2026-11-30)
+
+
+### Features
+
+* **form:** suma el sitio oliveto a /mail/form ([#17](https://github.com/agusnarvaez/mailing-api/issues/17)) ([8ea6729](https://github.com/agusnarvaez/mailing-api/commit/8ea6729df6c1beb585deaec280f9ae5cf22b888a))
+
 ## [1.2.0](https://github.com/agusnarvaez/mailing-api/compare/v1.1.0...v1.2.0) (2026-11-29)
 
 
