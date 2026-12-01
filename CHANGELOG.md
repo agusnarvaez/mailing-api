@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/agusnarvaez/mailing-api/compare/v1.3.0...v1.4.0) (2026-12-01)
+
+
+### Features
+
+* sitio map (formulario de contacto de map.com.ar) ([#19](https://github.com/agusnarvaez/mailing-api/issues/19)) ([fbc0bfd](https://github.com/agusnarvaez/mailing-api/commit/fbc0bfdd4c1d86e4a75a068ce54eb9bfbe66c4a9))
+
 ## [1.3.0](https://github.com/agusnarvaez/mailing-api/compare/v1.2.0...v1.3.0) (2026-11-30)
 
 
