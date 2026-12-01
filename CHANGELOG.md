@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/agusnarvaez/mailing-api/compare/v1.5.0...v1.6.0) (2026-12-01)
+
+
+### Features
+
+* revisión agrupada: varios comentarios con su captura en un solo mail ([#23](https://github.com/agusnarvaez/mailing-api/issues/23)) ([65adf39](https://github.com/agusnarvaez/mailing-api/commit/65adf397ddcd0333b0083402c3651c5ec6563d0a))
+
 ## [1.5.0](https://github.com/agusnarvaez/mailing-api/compare/v1.4.0...v1.5.0) (2026-12-01)
 
 
