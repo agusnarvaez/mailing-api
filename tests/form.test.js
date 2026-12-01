@@ -93,6 +93,29 @@ describe('POST /mail/form', () => {
     })
   })
 
+  it('map: sale desde bapps.com.ar, le llega a Marcelo y se responde al visitante', async () => {
+    const res = await post(
+      {
+        site: 'map',
+        subject: 'Consulta web: Pedido de presupuesto',
+        name: 'Ana',
+        email: 'ana@example.com',
+        message: 'Quiero cotizar ventanas',
+        fields: [{ label: 'Tipo de consulta', value: 'Pedido de presupuesto' }],
+      },
+      { Origin: 'https://map.com.ar' },
+    )
+
+    expect(res.status).toBe(201)
+    expect(sendEmailMock).toHaveBeenCalledTimes(1)
+    expect(sendEmailMock.mock.calls[0][0]).toMatchObject({
+      from: 'no_reply@bapps.com.ar',
+      to: 'marcelopasquarelli@hotmail.com',
+      replyTo: 'ana@example.com',
+    })
+    expect(sendEmailMock.mock.calls[0][0].html).toContain('Pedido de presupuesto')
+  })
+
   it('el asunto no lleva saltos de línea', async () => {
     await post({ ...contacto, name: 'Juan\r\nBcc: otro@example.com' })
 
