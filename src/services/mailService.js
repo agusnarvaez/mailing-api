@@ -37,8 +37,8 @@ const buildEmailParams = (mail) => ({
   },
 })
 
-// Con imagen (captura de la herramienta de revisión) SendEmail no alcanza: se arma el MIME a mano y va por
-// SendRawEmail, con la imagen embebida (cid:recorte) para que se vea dentro del mail y no como adjunto suelto.
+// Con imágenes (capturas de la herramienta de revisión) SendEmail no alcanza: se arma el MIME a mano y va por
+// SendRawEmail, con cada imagen embebida (cid:...) para que se vea dentro del mail y no como adjunto suelto.
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64')
 const wrap = (s) => s.replace(/.{1,76}/g, '$&\r\n')
 const header = (s) => `=?UTF-8?B?${b64(s)}?=`
@@ -69,13 +69,15 @@ export const buildRawMessage = (mail, boundary = `map${Date.now().toString(36)}`
     '',
     wrap(b64(mail.html)),
     `--${alt}--`,
-    `--${rel}`,
-    'Content-Type: image/jpeg; name="recorte.jpg"',
-    'Content-Transfer-Encoding: base64',
-    'Content-ID: <recorte>',
-    'Content-Disposition: inline; filename="recorte.jpg"',
-    '',
-    wrap(mail.image),
+    ...mail.images.flatMap(({ cid, data }) => [
+      `--${rel}`,
+      `Content-Type: image/jpeg; name="${cid}.jpg"`,
+      'Content-Transfer-Encoding: base64',
+      `Content-ID: <${cid}>`,
+      `Content-Disposition: inline; filename="${cid}.jpg"`,
+      '',
+      wrap(data),
+    ]),
     `--${rel}--`,
     '',
   ].join('\r\n')
@@ -83,7 +85,7 @@ export const buildRawMessage = (mail, boundary = `map${Date.now().toString(36)}`
 
 export const sendEmail = async (mail) => {
   try {
-    const command = mail.image
+    const command = mail.images?.length
       ? new SendRawEmailCommand({ RawMessage: { Data: Buffer.from(buildRawMessage(mail)) } })
       : new SendEmailCommand(buildEmailParams(mail))
     return await getSesClient().send(command)

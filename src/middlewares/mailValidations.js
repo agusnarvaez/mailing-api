@@ -3,6 +3,7 @@ import { SITES } from '../config/sites.js'
 
 // ~650 KB de JPEG: entra holgado en el client_max_body_size 1m del nginx del VPS.
 export const IMAGE_MAX = 900_000
+const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/
 
 export const validateSend = [
     body('from')
@@ -88,6 +89,17 @@ export const validateForm = [
         .optional({ nullable: true, checkFalsy: true })
         .isString()
         .isLength({ max: IMAGE_MAX }).withMessage('La imagen es demasiado grande')
-        .matches(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/).withMessage('La imagen tiene que ser un JPEG en base64'),
+        .matches(JPEG).withMessage('La imagen tiene que ser un JPEG en base64'),
+    // Revisión agrupada: varios comentarios, cada uno con su captura. El total entra en el límite de 1 MB del body.
+    body('items')
+        .optional({ nullable: true })
+        .isArray({ max: 20 }).withMessage('La revisión admite hasta 20 comentarios por envío'),
+    body('items.*.label').isString().trim().isLength({ min: 1, max: 150 }).withMessage('Cada comentario necesita un título de hasta 150 caracteres'),
+    body('items.*.text').isString().trim().isLength({ min: 1, max: 2000 }).withMessage('Cada comentario necesita un texto de hasta 2000 caracteres'),
+    body('items.*.image')
+        .optional({ nullable: true, checkFalsy: true })
+        .isString()
+        .isLength({ max: IMAGE_MAX }).withMessage('La imagen es demasiado grande')
+        .matches(JPEG).withMessage('La imagen tiene que ser un JPEG en base64'),
     (req, res, next) => validateResult(req, res, next),
 ]

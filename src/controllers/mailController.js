@@ -20,8 +20,8 @@ const controller = {
         try{
             const site = SITES[req.body.site]
             const desdeTesting = req.get('origin') === site.testing
-            // La captura es de la herramienta de revisión (solo en testing): desde prod se ignora.
-            const form = desdeTesting ? req.body : {...req.body, image: null}
+            // Capturas y comentarios agrupados son de la herramienta de revisión (solo en testing): desde prod se ignoran.
+            const form = desdeTesting ? req.body : {...req.body, image: null, items: []}
             const [notification, confirmation] = buildFormMails(desdeTesting ? {...site, to: CC_AGUS, cc: null} : site, form)
             const response = await sendEmail(notification)
             // La confirmación al visitante es secundaria: si falla, el mensaje igual llegó.

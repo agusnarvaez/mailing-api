@@ -108,7 +108,7 @@ describe('mailService', () => {
       subject: 'Revisión: ñandú',
       body: 'texto',
       html: '<img src="cid:recorte">',
-      image: jpeg,
+      images: [{ cid: 'recorte', data: jpeg }],
     }
 
     await expect(sendEmail(mail)).resolves.toEqual({ MessageId: 'raw-1' })
@@ -125,10 +125,12 @@ describe('mailService', () => {
 
   it('el MIME lleva Cc cuando hay copia y omite Reply-To si no hay', () => {
     const raw = buildRawMessage(
-      { from: 'a@x.com', to: 'b@x.com', cc: 'c@x.com', subject: 's', body: 't', html: 'h', image: 'aGk=' },
+      { from: 'a@x.com', to: 'b@x.com', cc: 'c@x.com', subject: 's', body: 't', html: 'h', images: [{ cid: 'item-1', data: 'aGk=' }, { cid: 'item-2', data: 'aGk=' }] },
       'y',
     )
     expect(raw).toContain('Cc: c@x.com')
     expect(raw).not.toContain('Reply-To:')
+    expect(raw).toContain('Content-ID: <item-1>')
+    expect(raw).toContain('Content-ID: <item-2>')
   })
 })
