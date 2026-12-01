@@ -1,6 +1,9 @@
 import { body, validationResult } from 'express-validator'
 import { SITES } from '../config/sites.js'
 
+// ~650 KB de JPEG: entra holgado en el client_max_body_size 1m del nginx del VPS.
+export const IMAGE_MAX = 900_000
+
 export const validateSend = [
     body('from')
         .exists({ checkFalsy: true }).withMessage('El campo from es obligatorio')
@@ -80,5 +83,11 @@ export const validateForm = [
         .optional({ nullable: true, checkFalsy: true })
         .isString()
         .matches(/^\/(?!\/)[^\s]{0,199}$/).withMessage('El link tiene que ser una ruta del sitio, ej. /catalogo/123'),
+    // Captura de la herramienta de revisión (solo se usa si viene del testing del sitio, ver mailController).
+    body('image')
+        .optional({ nullable: true, checkFalsy: true })
+        .isString()
+        .isLength({ max: IMAGE_MAX }).withMessage('La imagen es demasiado grande')
+        .matches(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/).withMessage('La imagen tiene que ser un JPEG en base64'),
     (req, res, next) => validateResult(req, res, next),
 ]

@@ -116,6 +116,31 @@ describe('POST /mail/form', () => {
     expect(sendEmailMock.mock.calls[0][0].html).toContain('Pedido de presupuesto')
   })
 
+  it('map: la captura de la revisión llega solo desde testing; desde prod se ignora', async () => {
+    const image = 'data:image/jpeg;base64,' + Buffer.from('jpeg-falso').toString('base64')
+    const base = { site: 'map', subject: 'Revisión del sitio: /', name: 'Lud', message: 'Muy grande', image }
+
+    expect((await post(base, { Origin: 'https://map-testing.bapps.com.ar' })).status).toBe(201)
+    const desdeTesting = sendEmailMock.mock.calls[0][0]
+    expect(desdeTesting.image).toBe(Buffer.from('jpeg-falso').toString('base64'))
+    expect(desdeTesting.html).toContain('cid:recorte')
+    expect(desdeTesting.to).toBe('agus.narvaez@outlook.com')
+
+    expect((await post(base, { Origin: 'https://map.com.ar' })).status).toBe(201)
+    const desdeProd = sendEmailMock.mock.calls[1][0]
+    expect(desdeProd.image).toBeNull()
+    expect(desdeProd.html).not.toContain('cid:recorte')
+  })
+
+  it('rechaza una imagen que no es JPEG en base64', async () => {
+    const res = await post(
+      { site: 'map', subject: 'x', image: 'data:image/svg+xml;base64,PHN2Zz4=' },
+      { Origin: 'https://map-testing.bapps.com.ar' },
+    )
+    expect(res.status).toBe(400)
+    expect(sendEmailMock).not.toHaveBeenCalled()
+  })
+
   it('el asunto no lleva saltos de línea', async () => {
     await post({ ...contacto, name: 'Juan\r\nBcc: otro@example.com' })
 

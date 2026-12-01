@@ -1,4 +1,4 @@
-import { SendEmailCommand } from '@aws-sdk/client-ses'
+import { SendEmailCommand, SendRawEmailCommand } from '@aws-sdk/client-ses'
 
 import { MailDeliveryError } from '../errors/AppError.js'
 import { getSesClient } from './awsConfig.js'
@@ -37,10 +37,56 @@ const buildEmailParams = (mail) => ({
   },
 })
 
+// Con imagen (captura de la herramienta de revisión) SendEmail no alcanza: se arma el MIME a mano y va por
+// SendRawEmail, con la imagen embebida (cid:recorte) para que se vea dentro del mail y no como adjunto suelto.
+const b64 = (s) => Buffer.from(s, 'utf8').toString('base64')
+const wrap = (s) => s.replace(/.{1,76}/g, '$&\r\n')
+const header = (s) => `=?UTF-8?B?${b64(s)}?=`
+
+export const buildRawMessage = (mail, boundary = `map${Date.now().toString(36)}`) => {
+  const rel = `rel-${boundary}`
+  const alt = `alt-${boundary}`
+  return [
+    `From: ${mail.from}`,
+    `To: ${mail.to}`,
+    ...(mail.cc ? [`Cc: ${mail.cc}`] : []),
+    ...(mail.replyTo ? [`Reply-To: ${mail.replyTo}`] : []),
+    `Subject: ${header(mail.subject)}`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/related; boundary="${rel}"`,
+    '',
+    `--${rel}`,
+    `Content-Type: multipart/alternative; boundary="${alt}"`,
+    '',
+    `--${alt}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap(b64(mail.body)),
+    `--${alt}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap(b64(mail.html)),
+    `--${alt}--`,
+    `--${rel}`,
+    'Content-Type: image/jpeg; name="recorte.jpg"',
+    'Content-Transfer-Encoding: base64',
+    'Content-ID: <recorte>',
+    'Content-Disposition: inline; filename="recorte.jpg"',
+    '',
+    wrap(mail.image),
+    `--${rel}--`,
+    '',
+  ].join('\r\n')
+}
+
 export const sendEmail = async (mail) => {
   try {
-    const sendEmailCommand = new SendEmailCommand(buildEmailParams(mail))
-    return await getSesClient().send(sendEmailCommand)
+    const command = mail.image
+      ? new SendRawEmailCommand({ RawMessage: { Data: Buffer.from(buildRawMessage(mail)) } })
+      : new SendEmailCommand(buildEmailParams(mail))
+    return await getSesClient().send(command)
   } catch (error) {
     console.error('SES sendEmail failed', {
       name: error.name,

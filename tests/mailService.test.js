@@ -9,17 +9,25 @@ const sendEmailCommandMock = vi.hoisted(() =>
   })
 )
 
+const sendRawEmailCommandMock = vi.hoisted(() =>
+  vi.fn().mockImplementation(function SendRawEmailCommandMock(input) {
+    this._command = 'SendRawEmailCommand'
+    this.input = input
+  })
+)
+
 const getSesClientMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@aws-sdk/client-ses', () => ({
   SendEmailCommand: sendEmailCommandMock,
+  SendRawEmailCommand: sendRawEmailCommandMock,
 }))
 
 vi.mock('../src/services/awsConfig.js', () => ({
   getSesClient: getSesClientMock,
 }))
 
-import { sendEmail } from '../src/services/mailService.js'
+import { buildRawMessage, sendEmail } from '../src/services/mailService.js'
 
 describe('mailService', () => {
   beforeEach(() => {
@@ -87,5 +95,40 @@ describe('mailService', () => {
         html: '<p>Texto</p>',
       })
     ).rejects.toBeInstanceOf(MailDeliveryError)
+  })
+
+  it('con imagen manda MIME crudo con la captura embebida (cid:recorte)', async () => {
+    const send = vi.fn().mockResolvedValue({ MessageId: 'raw-1' })
+    getSesClientMock.mockReturnValue({ send })
+    const jpeg = Buffer.from('jpeg-falso').toString('base64')
+    const mail = {
+      from: 'no_reply@bapps.com.ar',
+      to: 'agus@example.com',
+      replyTo: 'ana@example.com',
+      subject: 'Revisión: ñandú',
+      body: 'texto',
+      html: '<img src="cid:recorte">',
+      image: jpeg,
+    }
+
+    await expect(sendEmail(mail)).resolves.toEqual({ MessageId: 'raw-1' })
+    expect(sendEmailCommandMock).not.toHaveBeenCalled()
+    const raw = buildRawMessage(mail, 'x')
+    expect(raw).toContain('Content-Type: multipart/related; boundary="rel-x"')
+    expect(raw).toContain('Content-ID: <recorte>')
+    expect(raw).toContain(jpeg)
+    expect(raw).toContain('Reply-To: ana@example.com')
+    expect(raw).toContain(`Subject: =?UTF-8?B?${Buffer.from('Revisión: ñandú').toString('base64')}?=`)
+    // Ningún renglón del MIME pasa el límite de 998 caracteres del RFC 5322.
+    expect(raw.split(String.fromCharCode(13, 10)).every((l) => l.length <= 998)).toBe(true)
+  })
+
+  it('el MIME lleva Cc cuando hay copia y omite Reply-To si no hay', () => {
+    const raw = buildRawMessage(
+      { from: 'a@x.com', to: 'b@x.com', cc: 'c@x.com', subject: 's', body: 't', html: 'h', image: 'aGk=' },
+      'y',
+    )
+    expect(raw).toContain('Cc: c@x.com')
+    expect(raw).not.toContain('Reply-To:')
   })
 })

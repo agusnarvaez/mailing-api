@@ -21,6 +21,7 @@ describe('domain objects', () => {
       html: '<p>Texto</p>',
       cc: null,
       replyTo: null,
+      image: null,
     })
   })
 

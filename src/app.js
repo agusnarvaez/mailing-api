@@ -54,7 +54,7 @@ app.set('trust proxy', 1)
 app.use(cors(corsOptions))
 app.options('*', cors(corsOptions))
 app.use(morgan('dev')) // Mensaje formateado como dev
-app.use(express.json({ limit: '100kb' })) // Para que el servidor entienda json
+app.use(express.json({ limit: '1mb' })) // Para que el servidor entienda json
 
 // Rutas de la API
 const commit = readCommit()
