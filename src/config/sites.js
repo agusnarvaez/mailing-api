@@ -83,4 +83,18 @@ export const SITES = {
     colors: { bg: '#FFFFFF', fg: '#2B3A5E' },
     logos: [],
   },
+  map: {
+    // map.com.ar no está verificado en SES: sale desde bapps.com.ar (verificado) y se responde por replyTo.
+    // Cuando MAP tenga sus casillas propias (que reenvían a este hotmail), se puede cambiar `to` por una de ellas.
+    from: 'no_reply@bapps.com.ar',
+    to: 'marcelopasquarelli@hotmail.com',
+    cc: CC_AGUS,
+    url: 'https://map.com.ar',
+    testing: 'https://map-testing.bapps.com.ar',
+    origins: ['https://map.com.ar', 'https://www.map.com.ar'],
+    greeting: 'Hola Marcelo!',
+    confirm: false,
+    colors: { bg: '#0A0A0A', fg: '#C9A24B' },
+    logos: ['https://map.com.ar/logo-map.png'],
+  },
 }
