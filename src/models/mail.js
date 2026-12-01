@@ -1,5 +1,5 @@
 export class Mail {
-    constructor({ from, to, subject, message, html, cc = null, replyTo = null }) {
+    constructor({ from, to, subject, message, html, cc = null, replyTo = null, image = null }) {
         this.from = from
         this.to = to
         this.subject = subject
@@ -7,6 +7,7 @@ export class Mail {
         this.html = html
         this.cc = cc || null
         this.replyTo = replyTo || null
+        this.image = image || null // JPEG en base64; va embebido en el HTML como cid:recorte
     }
 
     static fromRequest(body) {

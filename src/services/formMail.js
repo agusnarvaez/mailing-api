@@ -39,7 +39,8 @@ const filas = (datos) =>
     .join('\n')
 
 export const buildFormMails = (site, form) => {
-  const { name, email, phone, subject, message, fields = [], link } = form
+  const { name, email, phone, subject, message, fields = [], link, image } = form
+  const jpeg = image ? image.replace(/^data:image\/jpeg;base64,/, '') : null
   const href = linkDelSitio(site, link)
   const datos = [['Email', email], ['Teléfono', phone], ...fields.map((f) => [f.label, f.value])]
 
@@ -49,7 +50,8 @@ export const buildFormMails = (site, form) => {
     <h2 style="font-size: 12px;">${escapeHtml(subject)}</h2>
     ${message ? `<p>${conSaltos(message)}</p>` : ''}
     ${filas(datos)}
-    ${href ? `<p><a href="${escapeHtml(href)}" style="color: ${site.colors.fg};">Ver publicación</a></p>` : ''}`,
+    ${href ? `<p><a href="${escapeHtml(href)}" style="color: ${site.colors.fg};">Ver publicación</a></p>` : ''}
+    ${jpeg ? '<p><strong>Captura de la zona:</strong><br><img src="cid:recorte" alt="Captura de la zona marcada" style="max-width: 100%; border: 1px solid #ccc;" /></p>' : ''}`,
   )
 
   const texto = [
@@ -70,6 +72,7 @@ export const buildFormMails = (site, form) => {
     subject: enUnaLinea(name ? `Nuevo mensaje de ${name} - ${subject}` : subject),
     message: texto,
     html,
+    image: jpeg,
   })
 
   if (!site.confirm || !email) return [notification]
