@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/agusnarvaez/mailing-api/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+
+### Features
+
+* captura de la herramienta de revisión embebida en el mail ([#21](https://github.com/agusnarvaez/mailing-api/issues/21)) ([a684ef9](https://github.com/agusnarvaez/mailing-api/commit/a684ef9fef5c5ef2188db56c9e98506b285ee287))
+
 ## [1.4.0](https://github.com/agusnarvaez/mailing-api/compare/v1.3.0...v1.4.0) (2026-12-01)
 
 
