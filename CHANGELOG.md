@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/agusnarvaez/mailing-api/compare/v1.7.0...v1.7.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **azimap:** las sugerencias salen de no_reply@bapps.com.ar ([#27](https://github.com/agusnarvaez/mailing-api/issues/27)) ([1d7881b](https://github.com/agusnarvaez/mailing-api/commit/1d7881b86afd7934a6999ee62b92877253241732))
+
 ## [1.7.0](https://github.com/agusnarvaez/mailing-api/compare/v1.6.0...v1.7.0) (2026-12-03)
 
 
