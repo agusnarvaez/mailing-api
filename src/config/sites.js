@@ -60,7 +60,8 @@ export const SITES = {
     logos: [],
   },
   azimap: {
-    from: 'noreply@azimap.bapps.com.ar',
+    // Amazon acepta noreply@azimap.bapps.com.ar pero el mail no llega: sale desde bapps.com.ar (probado).
+    from: 'no_reply@bapps.com.ar',
     to: CC_AGUS,
     url: 'https://azimap.bapps.com.ar',
     testing: 'https://azimap-testing.bapps.com.ar',
