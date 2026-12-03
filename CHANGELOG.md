@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/agusnarvaez/mailing-api/compare/v1.6.0...v1.7.0) (2026-12-03)
+
+
+### Features
+
+* sitio sistemasaida (revisión de los bocetos) ([#25](https://github.com/agusnarvaez/mailing-api/issues/25)) ([0356a5f](https://github.com/agusnarvaez/mailing-api/commit/0356a5f3d5b44e6dd3d2e34b4501bfa3725506c9))
+
 ## [1.6.0](https://github.com/agusnarvaez/mailing-api/compare/v1.5.0...v1.6.0) (2026-12-01)
 
 
