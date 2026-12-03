@@ -97,4 +97,18 @@ export const SITES = {
     colors: { bg: '#0A0A0A', fg: '#C9A24B' },
     logos: ['https://map.com.ar/logo-map.png'],
   },
+  sistemasaida: {
+    // sistemasaida.com no está verificado en SES: sale desde bapps.com.ar (verificado) y se responde por replyTo.
+    // Todavía no hay web pública: hoy solo la usa la revisión de los bocetos (testing, le llega a Agustín).
+    from: 'no_reply@bapps.com.ar',
+    to: 'contacto@sistemasaida.com',
+    cc: CC_AGUS,
+    url: 'https://sistemasaida.com',
+    testing: 'https://sistemasaida-testing.bapps.com.ar',
+    origins: ['https://sistemasaida.com', 'https://www.sistemasaida.com'],
+    greeting: 'Hola Marian!',
+    confirm: false,
+    colors: { bg: '#063B46', fg: '#FFFFFF' },
+    logos: [],
+  },
 }

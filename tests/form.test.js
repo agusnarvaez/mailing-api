@@ -171,6 +171,23 @@ describe('POST /mail/form', () => {
     expect(sendEmailMock).not.toHaveBeenCalled()
   })
 
+  it('sistemasaida: la revisión de los bocetos le llega solo a Agustín', async () => {
+    const res = await post(
+      {
+        site: 'sistemasaida',
+        subject: 'Revisión de los bocetos: 1 me gusta, 0 esto no',
+        name: 'Ana',
+        items: [{ label: '[ME GUSTA] Servicios', text: 'Sin comentario' }],
+      },
+      { Origin: 'https://sistemasaida-testing.bapps.com.ar' },
+    )
+
+    expect(res.status).toBe(201)
+    expect(sendEmailMock).toHaveBeenCalledTimes(1)
+    expect(sendEmailMock.mock.calls[0][0]).toMatchObject({ from: 'no_reply@bapps.com.ar', to: 'agus.narvaez@outlook.com' })
+    expect(sendEmailMock.mock.calls[0][0].html).toContain('[ME GUSTA] Servicios')
+  })
+
   it('el asunto no lleva saltos de línea', async () => {
     await post({ ...contacto, name: 'Juan\r\nBcc: otro@example.com' })
 
