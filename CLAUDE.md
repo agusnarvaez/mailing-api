@@ -20,6 +20,11 @@
 - `src/services/` SES integration and mail sending logic
 - `src/config/env.js` environment parsing and compatibility handling
 - `tests/` API and service-level automated tests
+- `public/review/` herramienta de revisión de diseño, servida en `/review/review.js` (CORS abierto, cache 5 min). Única
+  fuente: map, sistemas-aida y pulso la cargan con
+  `<script type="module" src="https://mailing-api.bapps.com.ar/review/review.js" data-site="<clave de sites.js>">`
+  (colores y textos por `data-*`, ver `readConfig` en `lib.js`). Sólo va en testing de cada sitio. La lógica pura está
+  en `lib.js` con tests en `tests/review.test.js`; `review.js` es DOM y se prueba a mano en un sitio.
 
 ## Commands
 
