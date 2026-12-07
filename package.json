@@ -1,6 +1,6 @@
 {
   "name": "mailing-api",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "API para Enviar mails",
   "main": "index.js",
   "engines": {

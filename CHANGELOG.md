@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/agusnarvaez/mailing-api/compare/v1.7.1...v1.8.0) (2026-12-07)
+
+
+### Features
+
+* herramienta de revisión compartida en /review/review.js ([#31](https://github.com/agusnarvaez/mailing-api/issues/31)) ([42edd9e](https://github.com/agusnarvaez/mailing-api/commit/42edd9ebc814bb3235db98826c369ecfbe6fbeb7))
+
 ## [1.7.1](https://github.com/agusnarvaez/mailing-api/compare/v1.7.0...v1.7.1) (2026-12-03)
 
 
