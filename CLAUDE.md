@@ -10,7 +10,7 @@
 - Express
 - AWS SES SDK
 - Vitest + Supertest
-- Fly.io deployment
+- VPS (nginx + systemd) deployment
 
 ## Important Paths
 
@@ -46,7 +46,7 @@ npm run test:coverage
 ## Suggested Next Improvements
 
 1. Add request examples to Swagger and link them from the README.
-2. Add a smoke deployment check after Fly.io releases.
+2. Add a smoke deployment check after VPS releases.
 3. Split CI into test and badge-generation jobs if artifact handling becomes more complex.
 
 <!-- dotclaude -->

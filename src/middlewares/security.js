@@ -22,7 +22,7 @@ export const requireSiteOrigin = (req, res, next) => {
   res.status(403).json({ error: 'Origen no permitido para este sitio', code: 'FORBIDDEN_ORIGIN' })
 }
 
-// ponytail: memoria de un solo proceso (Fly corre una máquina); si se escala, pasar a Redis o al rate limit de Fly.
+// ponytail: memoria de un solo proceso (un solo servicio en el VPS); si se escala, pasar a Redis o al limit_req de nginx.
 export const rateLimit = ({ max, windowMs }) => {
   let hits = new Map()
   let desde = Date.now()
