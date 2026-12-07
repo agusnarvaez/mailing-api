@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import request from 'supertest'
@@ -74,5 +74,17 @@ describe('conteo de consultas y GET /stats/forms', () => {
   it('month mal formado: 400', async () => {
     expect((await stats('2026-13')).status).toBe(400)
     expect((await stats('diciembre')).status).toBe(400)
+    expect((await request(app).get('/stats/forms').set('Authorization', `Bearer ${token}`)).status).toBe(400)
+  })
+
+  it('si no puede guardar el conteo, el envío igual sale bien', async () => {
+    const archivo = join(dir, 'no-es-carpeta')
+    writeFileSync(archivo, '')
+    process.env.FORM_STATS_DIR = archivo
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect((await enviar('https://mendezprop.com.ar')).status).toBe(201)
+    expect(error).toHaveBeenCalledWith('form-stats: no se pudo guardar', expect.any(String))
+    error.mockRestore()
   })
 })
