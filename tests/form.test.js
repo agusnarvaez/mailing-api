@@ -188,6 +188,21 @@ describe('POST /mail/form', () => {
     expect(sendEmailMock.mock.calls[0][0].html).toContain('[ME GUSTA] Servicios')
   })
 
+  it('pulso: la revisión de las maquetas llega desde testing y sólo a Agustín', async () => {
+    const res = await post(
+      {
+        site: 'pulso',
+        subject: 'Revisión de las maquetas: 0 me gusta, 1 esto no',
+        name: 'Cami',
+        items: [{ label: '[ESTO NO] PULSO® — maqueta 01 · latido', text: 'Más contraste' }],
+      },
+      { Origin: 'https://pulso-testing.bapps.com.ar' },
+    )
+
+    expect(res.status).toBe(201)
+    expect(sendEmailMock.mock.calls[0][0]).toMatchObject({ from: 'no_reply@bapps.com.ar', to: 'agus.narvaez@outlook.com' })
+  })
+
   it('el asunto no lleva saltos de línea', async () => {
     await post({ ...contacto, name: 'Juan\r\nBcc: otro@example.com' })
 

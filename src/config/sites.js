@@ -112,4 +112,17 @@ export const SITES = {
     colors: { bg: '#063B46', fg: '#FFFFFF' },
     logos: [],
   },
+  pulso: {
+    // Sin web pública ni casilla del cliente todavía: sólo la usa la revisión de las maquetas (testing). Le llega a
+    // Agustín. Cuando haya dominio, cambiar url/origins y, si el formulario de contacto va al cliente, `to`.
+    from: 'no_reply@bapps.com.ar',
+    to: CC_AGUS,
+    url: 'https://pulso-testing.bapps.com.ar',
+    testing: 'https://pulso-testing.bapps.com.ar',
+    origins: [],
+    greeting: 'Hola!',
+    confirm: false,
+    colors: { bg: '#1A1A1A', fg: '#FFF9F0' },
+    logos: [],
+  },
 }
