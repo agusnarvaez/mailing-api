@@ -11,7 +11,7 @@ if (!fs.existsSync(badgesDir)) {
   fs.mkdirSync(badgesDir, { recursive: true })
 }
 
-const FLY_HEALTH_URL = 'https://mailing-api.fly.dev/health'
+const HEALTH_URL = 'https://mailing-api.bapps.com.ar/health'
 const TIMEOUT = 5000
 
 function generateBadgeSVG(status, color, text) {
@@ -42,7 +42,7 @@ async function checkHealth() {
   return new Promise((resolve) => {
     const startTime = Date.now()
     
-    const request = https.get(FLY_HEALTH_URL, { timeout: TIMEOUT }, (res) => {
+    const request = https.get(HEALTH_URL, { timeout: TIMEOUT }, (res) => {
       const responseTime = Date.now() - startTime
       
       if (res.statusCode === 200) {

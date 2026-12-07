@@ -4,7 +4,6 @@
 [![Coverage](./badges/coverage.svg)](#quality-and-testing)
 [![Deployment Status](./badges/deployment-status.svg)](#deployment)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Fly.io](https://img.shields.io/badge/Deploy-Fly.io-7B3FF2)](https://fly.io/)
 
 Transactional mailing API built with Express and AWS SES, with HTTP tests, coverage reporting, and a lightweight deployment flow.
 
@@ -26,7 +25,7 @@ API transaccional de mailing construida con Express y AWS SES, con tests HTTP, r
 - Express
 - AWS SES
 - Vitest + Supertest
-- Fly.io
+- VPS (nginx + systemd)
 
 ## Setup
 
@@ -136,7 +135,6 @@ npm run test:ci
   `https://mailing-api-testing.bapps.com.ar` (testing), con el estándar de APIs (`bapps.yml`, `deploy/instalar_ci.sh`).
 - Push a `main` → `deploy-testing`; prod solo desde el release PR de release-please (`deploy-prod` sobre el tag).
 - Los secretos viven en `/etc/bapps-apis/mailing-api-<env>.env` del VPS (root 600). Alta: `bapps-console/infra/vps/setup-api.sh`.
-- `mailing-api.fly.dev` sigue vivo hasta que todos los sitios llamen al VPS (doble endpoint); después se borra la app de Fly.
 
 ## Operational Notes
 

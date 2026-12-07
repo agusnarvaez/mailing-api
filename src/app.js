@@ -48,7 +48,7 @@ const corsOptions = {
 
 // Configuro el puerto
 app.set('port', env.port)
-// nginx (VPS) o Fly adelante: req.ip tiene que ser la IP del visitante para el rate limit
+// nginx (VPS) adelante: req.ip tiene que ser la IP del visitante para el rate limit
 app.set('trust proxy', 1)
 
 // Herramienta de revisión de diseño (public/review/): JS público que cualquier sitio carga como módulo, por eso va
