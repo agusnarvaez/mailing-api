@@ -125,4 +125,17 @@ export const SITES = {
     colors: { bg: '#1A1A1A', fg: '#FFF9F0' },
     logos: [],
   },
+  bodach: {
+    // bodach.com.ar sin verificación confirmada en SES: sale desde bapps.com.ar y se responde por replyTo.
+    from: 'no_reply@bapps.com.ar',
+    to: 'ventas@bodach.com.ar',
+    cc: CC_AGUS,
+    url: 'https://www.bodach.com.ar',
+    testing: 'https://bodach.bapps.com.ar',
+    origins: ['https://bodach.com.ar', 'https://www.bodach.com.ar'],
+    greeting: 'Hola!',
+    confirm: false,
+    colors: { bg: '#FFFFFF', fg: '#333333' },
+    logos: [],
+  },
 }
