@@ -93,6 +93,21 @@ describe('POST /mail/form', () => {
     })
   })
 
+  it('bodach: sale desde bapps.com.ar, le llega a ventas@ y se responde al visitante', async () => {
+    const res = await post(
+      { site: 'bodach', subject: 'Consulta', name: 'Ana', email: 'ana@example.com', phone: '1155', message: 'Hola' },
+      { Origin: 'https://www.bodach.com.ar' },
+    )
+
+    expect(res.status).toBe(201)
+    expect(sendEmailMock).toHaveBeenCalledTimes(1)
+    expect(sendEmailMock.mock.calls[0][0]).toMatchObject({
+      from: 'no_reply@bapps.com.ar',
+      to: 'ventas@bodach.com.ar',
+      replyTo: 'ana@example.com',
+    })
+  })
+
   it('map: sale desde bapps.com.ar, le llega a Marcelo y se responde al visitante', async () => {
     const res = await post(
       {
