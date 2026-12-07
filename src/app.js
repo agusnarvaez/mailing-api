@@ -10,6 +10,7 @@ import cors from 'cors'
 
 // ##### Importo rutas de la API #####
 import mailRoutes from './routes/mail.routes.js'
+import statsRoutes from './routes/stats.routes.js'
 import { env, normalizeRequestOrigin } from './config/env.js'
 import { SITES } from './config/sites.js'
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js'
@@ -74,6 +75,7 @@ app.get('/health', (req, res) => {
 })
 
 app.use('/mail', mailRoutes)
+app.use('/stats', statsRoutes)
 app.use(notFoundHandler)
 app.use(errorHandler)
 
