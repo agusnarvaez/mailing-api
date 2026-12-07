@@ -1,5 +1,6 @@
 // Importo express
 import express from 'express'
+import { fileURLToPath } from 'node:url'
 
 // Utilizo el módulo de morgan para registrar solicitudes HTTP en la consola
 import morgan from 'morgan'
@@ -49,6 +50,16 @@ const corsOptions = {
 app.set('port', env.port)
 // nginx (VPS) o Fly adelante: req.ip tiene que ser la IP del visitante para el rate limit
 app.set('trust proxy', 1)
+
+// Herramienta de revisión de diseño (public/review/): JS público que cualquier sitio carga como módulo, por eso va
+// antes del CORS con lista de orígenes. Quién puede mandar el mail lo sigue decidiendo /mail/form.
+app.use(
+  '/review',
+  express.static(fileURLToPath(new URL('../public/review', import.meta.url)), {
+    maxAge: '5m', // un arreglo llega a todos los sitios en minutos
+    setHeaders: (res) => res.set({ 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }),
+  }),
+)
 
 // Para que el servidor entienda cors
 app.use(cors(corsOptions))
