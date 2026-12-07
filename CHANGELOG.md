@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/agusnarvaez/mailing-api/compare/v1.8.0...v1.9.0) (2026-12-07)
+
+
+### Features
+
+* sitio pulso (revisión de las maquetas) ([#36](https://github.com/agusnarvaez/mailing-api/issues/36)) ([4467707](https://github.com/agusnarvaez/mailing-api/commit/4467707c6219c52893398cdf4aa825b998b60671))
+
 ## [1.8.0](https://github.com/agusnarvaez/mailing-api/compare/v1.7.1...v1.8.0) (2026-12-07)
 
 
