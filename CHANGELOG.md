@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/agusnarvaez/mailing-api/compare/v1.9.0...v1.10.0) (2026-12-07)
+
+
+### Features
+
+* **form:** sitio bodach (ventas@bodach.com.ar, sale desde bapps.com.ar) ([#35](https://github.com/agusnarvaez/mailing-api/issues/35)) ([ad1b33b](https://github.com/agusnarvaez/mailing-api/commit/ad1b33b6d35e8caad70f2dbafc38677151c8650d))
+
 ## [1.9.0](https://github.com/agusnarvaez/mailing-api/compare/v1.8.0...v1.9.0) (2026-12-07)
 
 
