@@ -65,6 +65,10 @@ AWS_SECRET_ACCESS_KEY=YOUR_AWS_SECRET_ACCESS_KEY
 AWS_REGION=YOUR_AWS_REGION
 # Si está, /mail/send exige el header x-api-key con este valor (Bitwarden: "mailing-api MAIL_API_KEY")
 MAIL_API_KEY=
+# Token de GET /stats/forms (Bitwarden: "mailing-api - STATS_TOKEN"). Vacío: el endpoint responde 401
+STATS_TOKEN=
+# Carpeta del conteo de consultas. En el VPS la da systemd (StateDirectory, $STATE_DIRECTORY)
+FORM_STATS_DIR=
 ```
 
 Legacy keys are still supported for backward compatibility:
@@ -78,6 +82,9 @@ Legacy keys are still supported for backward compatibility:
 - `POST /mail/form`: formularios de los sitios. Mandan sólo datos; el remitente, el destinatario y el HTML los define
   la API según `site` (`src/config/sites.js`). Todo lo que llega se escapa. Límite: 5 envíos cada 10 minutos por IP.
 - `POST /mail/send`: envío libre (HTML, remitente y destinatario a elección). Sólo para servers, con `x-api-key`.
+- `GET /stats/forms?month=AAAA-MM`: consultas de prod por sitio en ese mes (Argentina), con
+  `Authorization: Bearer <STATS_TOKEN>`. Lo lee el worker de bapps-console para el reporte mensual. Las de testing no
+  cuentan; el conteo arrancó el 2026-12-07 (antes no se guardaba nada).
 - `GET /health`
 
 `/mail/form`:
