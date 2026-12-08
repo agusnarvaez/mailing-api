@@ -44,7 +44,9 @@ describe('conteo de consultas y GET /stats/forms', () => {
 
     const res = await stats(mesDe())
     expect(res.status).toBe(200)
-    expect(res.body).toEqual({ month: mesDe(), sites: { mendezprop: 2 } })
+    expect(res.body).toMatchObject({ month: mesDe(), sites: { mendezprop: 2 } })
+    expect(res.body.hosts.mendezprop).toContain('mendezprop.com.ar')
+    expect(res.body.hosts.bodach).toBeDefined()
   })
 
   it('si el mail falla, no cuenta', async () => {
