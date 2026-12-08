@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/agusnarvaez/mailing-api/compare/v1.10.0...v1.11.0) (2026-12-08)
+
+
+### Features
+
+* **stats:** consultas por sitio y mes en GET /stats/forms ([#40](https://github.com/agusnarvaez/mailing-api/issues/40)) ([53ef552](https://github.com/agusnarvaez/mailing-api/commit/53ef5521aed9b209cf117fff09c2b8162c2f17fe))
+
 ## [1.10.0](https://github.com/agusnarvaez/mailing-api/compare/v1.9.0...v1.10.0) (2026-12-07)
 
 
