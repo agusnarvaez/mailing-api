@@ -2,6 +2,7 @@ import express from 'express'
 import { timingSafeEqual } from 'node:crypto'
 
 import { env } from '../config/env.js'
+import { SITES } from '../config/sites.js'
 import { consultasDelMes } from '../services/formStats.js'
 
 const router = express.Router()
@@ -18,7 +19,9 @@ router.get('/forms', (req, res) => {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
     return res.status(400).json({ error: 'month tiene que ser AAAA-MM', code: 'VALIDATION_ERROR' })
   }
-  res.json({ month, sites: consultasDelMes(month) })
+  // hosts: con qué dominios de prod se asocia cada sitio a su proyecto en el panel (todos, también los de 0 consultas).
+  const hosts = Object.fromEntries(Object.entries(SITES).map(([id, s]) => [id, s.origins.map((o) => new URL(o).host)]))
+  res.json({ month, sites: consultasDelMes(month), hosts })
 })
 
 export default router

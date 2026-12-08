@@ -84,7 +84,8 @@ Legacy keys are still supported for backward compatibility:
 - `POST /mail/send`: envío libre (HTML, remitente y destinatario a elección). Sólo para servers, con `x-api-key`.
 - `GET /stats/forms?month=AAAA-MM`: consultas de prod por sitio en ese mes (Argentina), con
   `Authorization: Bearer <STATS_TOKEN>`. Lo lee el worker de bapps-console para el reporte mensual. Las de testing no
-  cuentan; el conteo arrancó el 2026-12-07 (antes no se guardaba nada).
+  cuentan; el conteo arrancó el 2026-12-07 (antes no se guardaba nada). Devuelve también `hosts`: los dominios de prod
+  de cada sitio, para asociarlo a su proyecto.
 - `GET /health`
 
 `/mail/form`:
