@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/agusnarvaez/mailing-api/compare/v1.11.0...v1.12.0) (2026-12-08)
+
+
+### Features
+
+* **stats:** GET /stats/forms devuelve los dominios de prod de cada sitio ([d1ec760](https://github.com/agusnarvaez/mailing-api/commit/d1ec7608393a61c28e5a4f8f63858554c9aa14ca))
+
 ## [1.11.0](https://github.com/agusnarvaez/mailing-api/compare/v1.10.0...v1.11.0) (2026-12-08)
 
 
