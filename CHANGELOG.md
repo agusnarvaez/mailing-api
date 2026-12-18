@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/agusnarvaez/mailing-api/compare/v1.12.0...v1.13.0) (2026-12-18)
+
+
+### Features
+
+* **errores:** la petición que falló llega a la Bandeja de la consola ([#45](https://github.com/agusnarvaez/mailing-api/issues/45)) ([0629da8](https://github.com/agusnarvaez/mailing-api/commit/0629da8c68e06e8350f67275da0dac5f5e26e879))
+
 ## [1.12.0](https://github.com/agusnarvaez/mailing-api/compare/v1.11.0...v1.12.0) (2026-12-08)
 
 
