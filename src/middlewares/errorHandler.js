@@ -19,7 +19,7 @@ export const errorHandler = (error, req, res, next) => {
   const code = error.code || (isCorsOriginDenied ? 'CORS_ORIGIN_DENIED' : 'INTERNAL_ERROR')
 
   if (statusCode >= 500) {
-    reportError(error, req)
+    reportError(error, req, statusCode)
     console.error('Unhandled error', {
       path: req.originalUrl,
       method: req.method,

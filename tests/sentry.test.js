@@ -54,4 +54,9 @@ describe('error tracking (GlitchTip, Fase 7)', () => {
     errorHandler(err, req, res(), vi.fn())
     expect(sentry.captureException).toHaveBeenCalledTimes(1)
   })
+
+  it('el 500 lleva la petición, sin query, con los tags que lee la Bandeja', () => {
+    errorHandler(new Error('x'), { ...req, originalUrl: '/mail/form?email=juan@example.com' }, res(), vi.fn())
+    expect(sentry.captureException.mock.calls.at(-1)[1].tags).toEqual({ 'http.method': 'POST', url: '/mail/form', 'http.status_code': '500' })
+  })
 })
