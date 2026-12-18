@@ -32,11 +32,11 @@ export const initSentry = (env = process.env, release) => {
 }
 
 // Los nombres que lee la Bandeja de bapps-console (glitchtip/errors.ts, peticion()). La URL va sin query: puede traer datos.
-export const reportError = (error, req, status = 500) =>
+export const reportError = (error, req, status) =>
   Sentry.captureException(error, {
     tags: {
-      'http.method': String(req.method ?? ''),
-      url: String(req.originalUrl ?? req.url ?? '').split(/[?#]/)[0].slice(0, 200),
+      'http.method': req.method,
+      url: req.originalUrl.split(/[?#]/)[0].slice(0, 200),
       'http.status_code': String(status),
     },
   })
