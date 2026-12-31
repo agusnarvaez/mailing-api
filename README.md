@@ -82,6 +82,8 @@ Legacy keys are still supported for backward compatibility:
 - `POST /mail/form`: formularios de los sitios. Mandan sólo datos; el remitente, el destinatario y el HTML los define
   la API según `site` (`src/config/sites.js`). Todo lo que llega se escapa. Límite: 5 envíos cada 10 minutos por IP.
 - `POST /mail/send`: envío libre (HTML, remitente y destinatario a elección). Sólo para servers, con `x-api-key`.
+- `GET /mail/suppressed?since=<fecha ISO>`: direcciones que rebotaron (`BOUNCE`) o marcaron spam (`COMPLAINT`) desde esa
+  fecha, según la lista de la cuenta de SES. Con `x-api-key` (sin `MAIL_API_KEY` configurada responde 401). El usuario de AWS necesita `ses:ListSuppressedDestinations`.
 - `GET /stats/forms?month=AAAA-MM`: consultas de prod por sitio en ese mes (Argentina), con
   `Authorization: Bearer <STATS_TOKEN>`. Lo lee el worker de bapps-console para el reporte mensual. Las de testing no
   cuentan; el conteo arrancó el 2026-12-07 (antes no se guardaba nada). Devuelve también `hosts`: los dominios de prod
@@ -115,9 +117,15 @@ confirmación al visitante. `link` tiene que ser una ruta del propio sitio. Siti
   "subject": "Asunto",
   "message": "Version texto del mail",
   "html": "<p>Version HTML del mail</p>",
-  "cc": "copia@dominio.com"
+  "cc": "copia@dominio.com",
+  "fromName": "Nombre que se ve como remitente",
+  "unsubscribe": "https://dominio.com/baja/123"
 }
 ```
+
+`cc`, `replyTo`, `fromName` y `unsubscribe` son opcionales. `unsubscribe` agrega el botón de baja de un clic que Gmail y
+Yahoo piden para envíos masivos: esa dirección tiene que aceptar un `POST` sin sesión. La respuesta trae en `to` la
+dirección normalizada, la misma que devuelve `/mail/suppressed`.
 
 ## Scripts
 

@@ -1,4 +1,4 @@
-import {sendEmail} from "../services/mailService.js"
+import {listSuppressed, sendEmail} from "../services/mailService.js"
 import {buildFormMails} from "../services/formMail.js"
 import {CC_AGUS, SITES} from "../config/sites.js"
 import {contarConsulta} from "../services/formStats.js"
@@ -11,7 +11,19 @@ const controller = {
             const mail = Mail.fromRequest(req.body)
             const response = await sendEmail(mail)
 
-            res.status(201).json({message: "Mail sent", messageId: response.MessageId})
+            // `to`: la dirección ya normalizada, que es la que después aparece en /mail/suppressed.
+            res.status(201).json({message: "Mail sent", messageId: response.MessageId, to: mail.to})
+        }
+        catch(err){
+            next(err)
+        }
+    },
+    suppressed: async (req, res, next) => {
+        const since = new Date(String(req.query.since ?? ''))
+        if (Number.isNaN(since.getTime()))
+            return res.status(400).json({error: 'since tiene que ser una fecha ISO', code: 'VALIDATION_ERROR'})
+        try{
+            res.json({suppressed: await listSuppressed(since)})
         }
         catch(err){
             next(err)

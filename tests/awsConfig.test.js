@@ -10,6 +10,10 @@ vi.mock('@aws-sdk/client-ses', () => ({
   SESClient: sesClientCtorMock,
 }))
 
+vi.mock('@aws-sdk/client-sesv2', () => ({
+  SESv2Client: sesClientCtorMock,
+}))
+
 describe('awsConfig', () => {
   beforeEach(() => {
     vi.resetModules()
@@ -27,7 +31,7 @@ describe('awsConfig', () => {
       },
     }))
 
-    const { getSesClient } = await import('../src/services/awsConfig.js')
+    const { getSesClient, getSesV2Client } = await import('../src/services/awsConfig.js')
 
     const first = getSesClient()
     const second = getSesClient()
@@ -41,6 +45,8 @@ describe('awsConfig', () => {
       },
       region: 'us-east-1',
     })
+    expect(getSesV2Client()).toBe(getSesV2Client())
+    expect(sesClientCtorMock).toHaveBeenCalledTimes(2)
   })
 
   it('lanza AppError cuando falta configuración AWS', async () => {
