@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MailDeliveryError } from '../src/errors/AppError.js'
 
 const sendEmailMock = vi.hoisted(() => vi.fn())
+const listSuppressedMock = vi.hoisted(() => vi.fn())
 
 vi.mock('../src/services/mailService.js', () => ({
   sendEmail: sendEmailMock,
+  listSuppressed: listSuppressedMock,
 }))
 
 import app from '../src/app.js'
@@ -51,6 +53,35 @@ describe('Mailing API', () => {
     expect(response.body).toEqual({ error: 'Route not found' })
   })
 
+  it('POST /mail/send acepta remitente con nombre y link de baja, y no deja meter encabezados', async () => {
+    sendEmailMock.mockResolvedValue({ MessageId: 'm' })
+    const ok = { ...validPayload, to: 'Juan.Perez@gmail.com', fromName: 'Paula Dallochio', unsubscribe: 'https://crm.casa.com.ar/api/crm/baja/1-a' }
+    const response = await request(app).post('/mail/send').send(ok)
+    expect(response.status).toBe(201)
+    expect(response.body.to).toBe('juanperez@gmail.com')
+    expect(sendEmailMock.mock.calls[0][0]).toMatchObject({ fromName: ok.fromName, unsubscribe: ok.unsubscribe })
+    sendEmailMock.mockClear()
+    for (const malo of [
+      { fromName: 'Ana\r\nBcc: otro@x.com' },
+      { unsubscribe: 'https://x.com/a>\r\nBcc: otro@x.com' },
+      { unsubscribe: 'http://x.com/a' },
+      { replyTo: 'a@x.com\r\nBcc: otro@x.com' },
+    ])
+      expect((await request(app).post('/mail/send').send({ ...ok, ...malo })).status).toBe(400)
+    expect(sendEmailMock).not.toHaveBeenCalled()
+  })
+
+  it('GET /mail/suppressed devuelve los rebotes desde una fecha', async () => {
+    listSuppressedMock.mockResolvedValue([{ email: 'a@x.com', reason: 'BOUNCE', at: '2026-12-30T00:00:00.000Z' }])
+    const response = await request(app).get('/mail/suppressed?since=2026-12-01T00:00:00Z')
+    expect(response.status).toBe(200)
+    expect(response.body.suppressed).toHaveLength(1)
+    expect(listSuppressedMock).toHaveBeenCalledWith(new Date('2026-12-01T00:00:00Z'))
+    expect((await request(app).get('/mail/suppressed')).status).toBe(400)
+    listSuppressedMock.mockRejectedValue(new Error('AccessDenied'))
+    expect((await request(app).get('/mail/suppressed?since=2026-12-01')).status).toBe(500)
+  })
+
   it('POST /mail/send devuelve 400 cuando el payload es inválido', async () => {
     const response = await request(app)
       .post('/mail/send')
@@ -73,7 +104,7 @@ describe('Mailing API', () => {
     const response = await request(app).post('/mail/send').send(validPayload)
 
     expect(response.status).toBe(201)
-    expect(response.body).toEqual({ message: 'Mail sent', messageId: 'msg-123' })
+    expect(response.body).toEqual({ message: 'Mail sent', messageId: 'msg-123', to: 'receiver@example.com' })
     expect(sendEmailMock).toHaveBeenCalledTimes(1)
   })
 

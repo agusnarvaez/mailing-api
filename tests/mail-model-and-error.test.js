@@ -22,6 +22,8 @@ describe('domain objects', () => {
       cc: null,
       replyTo: null,
       images: [],
+      fromName: null,
+      unsubscribe: null,
     })
   })
 

@@ -17,6 +17,7 @@ const sendRawEmailCommandMock = vi.hoisted(() =>
 )
 
 const getSesClientMock = vi.hoisted(() => vi.fn())
+const getSesV2ClientMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@aws-sdk/client-ses', () => ({
   SendEmailCommand: sendEmailCommandMock,
@@ -25,9 +26,10 @@ vi.mock('@aws-sdk/client-ses', () => ({
 
 vi.mock('../src/services/awsConfig.js', () => ({
   getSesClient: getSesClientMock,
+  getSesV2Client: getSesV2ClientMock,
 }))
 
-import { buildRawMessage, sendEmail } from '../src/services/mailService.js'
+import { buildRawMessage, listSuppressed, sendEmail } from '../src/services/mailService.js'
 
 describe('mailService', () => {
   beforeEach(() => {
@@ -132,5 +134,36 @@ describe('mailService', () => {
     expect(raw).not.toContain('Reply-To:')
     expect(raw).toContain('Content-ID: <item-1>')
     expect(raw).toContain('Content-ID: <item-2>')
+  })
+
+  it('con link de baja manda MIME crudo con los encabezados de un clic y el nombre del remitente', async () => {
+    const send = vi.fn().mockResolvedValue({ MessageId: 'raw-2' })
+    getSesClientMock.mockReturnValue({ send })
+    const mail = {
+      from: 'novedades@x.com', fromName: 'Inmobiliaria Ñandú', to: 'b@x.com', body: 't', html: 'h', images: [],
+      subject: 'Novedades de la semana: tres casas con jardín en Ezeiza y un departamento 🏡 en Cañuelas',
+      unsubscribe: 'https://crm.x.com/api/crm/baja/1',
+    }
+    await sendEmail(mail)
+    const raw = Buffer.from(sendRawEmailCommandMock.mock.calls.at(-1)[0].RawMessage.Data).toString()
+    expect(raw).toContain('List-Unsubscribe: <https://crm.x.com/api/crm/baja/1>\r\nList-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n')
+    expect(raw).toContain(`From: =?UTF-8?B?${Buffer.from(mail.fromName).toString('base64')}?= <novedades@x.com>`)
+    const words = raw.match(/Subject: ([\s\S]*?)\r\nList/)[1].split('\r\n ')
+    expect(words.length).toBeGreaterThan(1)
+    expect(words.every((w) => w.length <= 75)).toBe(true)
+    expect(words.map((w) => Buffer.from(w.slice(10, -2), 'base64').toString()).join('')).toBe(mail.subject)
+  })
+
+  it('junta todas las páginas de rebotes y quejas', async () => {
+    const send = vi.fn()
+      .mockResolvedValueOnce({ SuppressedDestinationSummaries: [{ EmailAddress: 'a@x.com', Reason: 'BOUNCE', LastUpdateTime: 1 }], NextToken: 'n' })
+      .mockResolvedValueOnce({ SuppressedDestinationSummaries: [{ EmailAddress: 'b@x.com', Reason: 'COMPLAINT', LastUpdateTime: 2 }], NextToken: 'm' })
+      .mockResolvedValueOnce({})
+    getSesV2ClientMock.mockReturnValue({ send })
+    await expect(listSuppressed(new Date(0))).resolves.toEqual([
+      { email: 'a@x.com', reason: 'BOUNCE', at: 1 },
+      { email: 'b@x.com', reason: 'COMPLAINT', at: 2 },
+    ])
+    expect(send.mock.calls[1][0].input.NextToken).toBe('n')
   })
 })

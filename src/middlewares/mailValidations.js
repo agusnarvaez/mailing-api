@@ -34,6 +34,21 @@ export const validateSend = [
         .optional({ nullable: true, checkFalsy: true })
         .isEmail().withMessage('El campo cc debe ser un email válido')
         .normalizeEmail(),
+    body('replyTo')
+        .optional({ nullable: true, checkFalsy: true })
+        .isEmail().withMessage('El campo replyTo debe ser un email válido'),
+    // Van en los encabezados del mail: sin saltos de línea ni caracteres de control.
+    body('fromName')
+        .optional({ nullable: true, checkFalsy: true })
+        .isString().withMessage('El campo fromName debe ser un texto')
+        .bail()
+        .trim()
+        // eslint-disable-next-line no-control-regex
+        .matches(/^[^\u0000-\u001f\u007f]{1,80}$/).withMessage('El campo fromName admite hasta 80 caracteres, en un renglón'),
+    body('unsubscribe')
+        .optional({ nullable: true, checkFalsy: true })
+        .isString()
+        .matches(/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9/_.~-]{1,300}$/).withMessage('El campo unsubscribe debe ser un link https'),
     (req, res, next) => validateResult(req, res, next),
 ]
 

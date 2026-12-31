@@ -11,4 +11,7 @@ router.post('/form', rateLimit({ max: 5, windowMs: 10 * 60_000 }), validateForm,
 // Envío libre (HTML, remitente y destinatario a elección): sólo con x-api-key.
 router.post('/send', requireApiKey, validateSend, mailController.send)
 
+// Direcciones que rebotaron o marcaron spam: las leen los servers que hacen envíos masivos, para no insistirles.
+router.get('/suppressed', requireApiKey, mailController.suppressed)
+
 export default router
