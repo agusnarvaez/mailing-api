@@ -14,6 +14,12 @@ export const requireApiKey = (req, res, next) => {
   res.status(401).json({ error: 'API key inválida', code: 'UNAUTHORIZED' })
 }
 
+// Lo que devuelve direcciones de personas no queda abierto nunca: sin MAIL_API_KEY configurada, nadie entra.
+export const requireApiKeySiempre = (req, res, next) => {
+  if (env.mailApiKey) return requireApiKey(req, res, next)
+  res.status(401).json({ error: 'Falta configurar MAIL_API_KEY', code: 'UNAUTHORIZED' })
+}
+
 // Un navegador no puede mandar el formulario de un sitio desde otro dominio.
 export const requireSiteOrigin = (req, res, next) => {
   const origin = req.get('origin')

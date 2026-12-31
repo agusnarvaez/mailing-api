@@ -83,7 +83,7 @@ Legacy keys are still supported for backward compatibility:
   la API según `site` (`src/config/sites.js`). Todo lo que llega se escapa. Límite: 5 envíos cada 10 minutos por IP.
 - `POST /mail/send`: envío libre (HTML, remitente y destinatario a elección). Sólo para servers, con `x-api-key`.
 - `GET /mail/suppressed?since=<fecha ISO>`: direcciones que rebotaron (`BOUNCE`) o marcaron spam (`COMPLAINT`) desde esa
-  fecha, según la lista de la cuenta de SES. Con `x-api-key`. El usuario de AWS necesita `ses:ListSuppressedDestinations`.
+  fecha, según la lista de la cuenta de SES. Con `x-api-key` (sin `MAIL_API_KEY` configurada responde 401). El usuario de AWS necesita `ses:ListSuppressedDestinations`.
 - `GET /stats/forms?month=AAAA-MM`: consultas de prod por sitio en ese mes (Argentina), con
   `Authorization: Bearer <STATS_TOKEN>`. Lo lee el worker de bapps-console para el reporte mensual. Las de testing no
   cuentan; el conteo arrancó el 2026-12-07 (antes no se guardaba nada). Devuelve también `hosts`: los dominios de prod

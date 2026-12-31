@@ -6,6 +6,10 @@ export const IMAGE_MAX = 900_000
 const JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/
 
 export const validateSend = [
+    // isEmail acepta "entre comillas" espacios y saltos de línea, y listas: ahí se colarían encabezados o destinatarios.
+    body(['from', 'to', 'cc', 'replyTo'])
+        .optional({ nullable: true, checkFalsy: true })
+        .custom((v) => typeof v === 'string' && !/[\s"<>,]/.test(v)).withMessage('La dirección tiene caracteres que no van'),
     body('from')
         .exists({ checkFalsy: true }).withMessage('El campo from es obligatorio')
         .bail()

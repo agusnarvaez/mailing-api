@@ -1,5 +1,5 @@
 import request from 'supertest'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { MailDeliveryError } from '../src/errors/AppError.js'
 
@@ -66,6 +66,9 @@ describe('Mailing API', () => {
       { unsubscribe: 'https://x.com/a>\r\nBcc: otro@x.com' },
       { unsubscribe: 'http://x.com/a' },
       { replyTo: 'a@x.com\r\nBcc: otro@x.com' },
+      { replyTo: '"a\r\nBcc: otro@x.com\r\n"@x.com' },
+      { cc: '"a b"@x.com' },
+      { to: ['a@x.com', 'b@x.com'] },
     ])
       expect((await request(app).post('/mail/send').send({ ...ok, ...malo })).status).toBe(400)
     expect(sendEmailMock).not.toHaveBeenCalled()
@@ -73,13 +76,22 @@ describe('Mailing API', () => {
 
   it('GET /mail/suppressed devuelve los rebotes desde una fecha', async () => {
     listSuppressedMock.mockResolvedValue([{ email: 'a@x.com', reason: 'BOUNCE', at: '2026-12-30T00:00:00.000Z' }])
-    const response = await request(app).get('/mail/suppressed?since=2026-12-01T00:00:00Z')
+    const { env } = await import('../src/config/env.js')
+    const anterior = env.mailApiKey
+    const pedir = (ruta) => request(app).get(ruta).set('x-api-key', 'clave-falsa')
+    env.mailApiKey = ''
+    expect((await pedir('/mail/suppressed?since=2026-12-01')).status).toBe(401)
+    env.mailApiKey = 'clave-falsa'
+    onTestFinished(() => { env.mailApiKey = anterior })
+    expect((await request(app).get('/mail/suppressed?since=2026-12-01')).status).toBe(401)
+    expect(listSuppressedMock).not.toHaveBeenCalled()
+    const response = await pedir('/mail/suppressed?since=2026-12-01T00:00:00Z')
     expect(response.status).toBe(200)
     expect(response.body.suppressed).toHaveLength(1)
     expect(listSuppressedMock).toHaveBeenCalledWith(new Date('2026-12-01T00:00:00Z'))
-    expect((await request(app).get('/mail/suppressed')).status).toBe(400)
+    expect((await pedir('/mail/suppressed')).status).toBe(400)
     listSuppressedMock.mockRejectedValue(new Error('AccessDenied'))
-    expect((await request(app).get('/mail/suppressed?since=2026-12-01')).status).toBe(500)
+    expect((await pedir('/mail/suppressed?since=2026-12-01')).status).toBe(500)
   })
 
   it('POST /mail/send devuelve 400 cuando el payload es inválido', async () => {
