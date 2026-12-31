@@ -56,8 +56,9 @@ describe('Mailing API', () => {
   it('POST /mail/send acepta remitente con nombre y link de baja, y no deja meter encabezados', async () => {
     sendEmailMock.mockResolvedValue({ MessageId: 'm' })
     const ok = { ...validPayload, to: 'Juan.Perez@gmail.com', fromName: 'Paula Dallochio', unsubscribe: 'https://crm.casa.com.ar/api/crm/baja/1-a' }
-    const response = await request(app).post('/mail/send').send(ok)
+    const response = await request(app).post('/mail/send').send({ ...ok, images: [{ cid: 'a>\r\nX: y', data: 'aGk=' }] })
     expect(response.status).toBe(201)
+    expect(sendEmailMock.mock.calls[0][0].images).toEqual([])
     expect(response.body.to).toBe('juanperez@gmail.com')
     expect(sendEmailMock.mock.calls[0][0]).toMatchObject({ fromName: ok.fromName, unsubscribe: ok.unsubscribe })
     sendEmailMock.mockClear()

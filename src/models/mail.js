@@ -14,6 +14,7 @@ export class Mail {
     }
 
     static fromRequest(body) {
-        return new Mail(body)
+        // Las imágenes van crudas al MIME: sólo las arma la API (formMail.js), nunca llegan de afuera.
+        return new Mail({ ...body, images: [] })
     }
 }
